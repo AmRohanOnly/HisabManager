@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account Hisab Manager — Listing Business</title>
+<style>
+  :root{
+    --navy:#12263a; --navy2:#1b3653; --blue:#1663ff; --teal:#0f766e;
+    --accent:#f59e0b; --accent2:#ea580c; --bg:#f3f6fb; --card:#fff;
+    --text:#17202b; --muted:#667085; --line:#e2e8f0;
+    --green:#16a34a; --green-bg:#dcfce7; --red:#dc2626; --red-bg:#fee4e2;
+    --amber:#b45309; --amber-bg:#fef3c7; --blue-bg:#dbeafe;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+  a{color:var(--blue)}
+  button{font-family:inherit;cursor:pointer}
+  .topbar{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 4px 18px rgba(18,38,58,.25)}
+  .topbar-inner{max-width:1220px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+  .logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex-shrink:0}
+  .brand h1{font-size:19px;line-height:1.2}
+  .brand p{font-size:12.5px;color:#b9cbe0}
+  .header-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:none;border-radius:10px;padding:9px 14px;font-size:13.5px;font-weight:600;background:#e8eef6;color:var(--navy);transition:.15s;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+  .btn:hover{filter:brightness(.96);transform:translateY(-1px)}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+  .btn-green{background:var(--green);color:#fff}
+  .btn-dark{background:var(--navy);color:#fff}
+  .btn-outline{background:#fff;border:1.5px solid var(--line);color:var(--navy)}
+  .btn-danger{background:#fff;border:1.5px solid #fecdc2;color:var(--red)}
+  .btn-sm{padding:6px 10px;font-size:12.5px;border-radius:8px}
+  .tabsbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:73px;z-index:40}
+  .tabs{max-width:1220px;margin:0 auto;padding:8px 16px;display:flex;gap:8px;overflow-x:auto}
+  .tab-btn{border:none;background:transparent;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .tab-btn.active{background:var(--navy);color:#fff}
+  .container{max-width:1220px;margin:0 auto;padding:20px 16px 60px}
+  .tab-pane{display:none}
+  .tab-pane.active{display:block}
+  .banner{background:#fffbeb;border:1.5px dashed var(--accent);border-radius:var(--radius);padding:14px 16px;display:none;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .banner.show{display:flex}
+  .banner p{font-size:14px;flex:1;min-width:220px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:14px}
+  .stat-card{background:var(--card);border-radius:var(--radius);padding:18px;border:1px solid var(--line);box-shadow:0 1px 4px rgba(16,24,40,.05)}
+  .stat-card .label{font-size:13px;color:var(--muted);font-weight:600}
+  .stat-card .value{font-size:26px;font-weight:800;margin:4px 0 2px}
+  .stat-card .sub{font-size:12.5px;color:var(--muted)}
+  .v-red{color:var(--red)} .v-green{color:var(--green)} .v-amber{color:var(--amber)} .v-navy{color:var(--navy)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  @media(max-width:860px){.grid2{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 1px 4px rgba(16,24,40,.05)}
+  .panel h3{font-size:16.5px;margin-bottom:4px}
+  .panel .hint{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+  .due-item{display:flex;align-items:center;gap:12px;padding:11px 10px;border:1px solid var(--line);border-radius:12px;margin-bottom:9px;background:#fbfcfe}
+  .due-item.overdue{background:#fff5f5;border-color:#fecdc2}
+  .due-item .who{flex:1;min-width:0}
+  .due-item .who b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .due-item .who span{font-size:12.5px;color:var(--muted)}
+  .due-date{text-align:right;flex-shrink:0}
+  .due-date b{display:block;font-size:13.5px}
+  .due-date span{font-size:12px;color:var(--muted)}
+  .amt{font-weight:800}
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+  table{width:100%;border-collapse:collapse;min-width:680px}
+  th{background:#eef2f7;text-align:left;font-size:12.5px;color:#475467;padding:11px 12px;white-space:nowrap}
+  td{padding:11px 12px;font-size:13.5px;border-top:1px solid var(--line);vertical-align:middle}
+  tr:hover td{background:#f8fafc}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+  .b-green{background:var(--green-bg);color:var(--green)}
+  .b-red{background:var(--red-bg);color:var(--red)}
+  .b-amber{background:var(--amber-bg);color:var(--amber)}
+  .b-blue{background:var(--blue-bg);color:#1d4ed8}
+  .b-grey{background:#eaecf0;color:#475467}
+  .b-orange{background:#ffedd5;color:#c2410c}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .toolbar .spacer{flex:1}
+  .search-box{position:relative;flex:1;min-width:200px;max-width:380px}
+  .search-box input{width:100%;padding:10px 12px 10px 36px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;background:#fff}
+  .search-box span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px}
+  select.f-input,input.f-input,textarea.f-input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;background:#fff;font-family:inherit}
+  select.f-input-sm{padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:13.5px;background:#fff}
+  .persons-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+  .person-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 1px 4px rgba(16,24,40,.05)}
+  .person-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--navy),#2b5ea3);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex-shrink:0}
+  .person-head b{font-size:16px;display:block}
+  .person-head span{font-size:12.5px;color:var(--muted)}
+  .p-rows{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .p-row{background:#f8fafc;border-radius:10px;padding:8px 10px}
+  .p-row .l{font-size:11px;color:var(--muted);font-weight:600}
+  .p-row .v{font-size:15px;font-weight:800}
+  .p-actions{display:flex;gap:7px;flex-wrap:wrap}
+  .empty{text-align:center;padding:38px 16px;color:var(--muted)}
+  .empty .big{font-size:40px;margin-bottom:8px}
+  .modal-overlay{position:fixed;inset:0;background:rgba(12,22,38,.55);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:18px 12px;overflow-y:auto}
+  .modal-overlay.open{display:flex}
+  .modal{background:#fff;border-radius:18px;width:100%;max-width:560px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:pop .18s ease}
+  .modal.wide{max-width:720px}
+  @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .modal-head h2{font-size:18px}
+  .x-btn{border:none;background:#eef2f7;width:34px;height:34px;border-radius:50%;font-size:16px;color:#475467}
+  .modal-head + p.sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .form-grid .full{grid-column:1/-1}
+  @media(max-width:560px){.form-grid{grid-template-columns:1fr}}
+  .field label{display:block;font-size:12.5px;font-weight:700;color:#344054;margin-bottom:5px}
+  .field .help{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .field.required label::after{content:" *";color:var(--red)}
+  .modal-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+  .section-title{font-size:15px;font-weight:800;margin:18px 0 10px}
+  .mini-item{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:9px;background:#fbfcfe}
+  .mini-item .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .mini-item .meta{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+  .info-box{background:#f3f6fb;border-radius:12px;padding:10px 12px}
+  .info-box .l{font-size:11.5px;color:var(--muted);font-weight:700}
+  .info-box .v{font-size:16px;font-weight:800}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,80px);background:var(--navy);color:#fff;padding:13px 20px;border-radius:12px;font-size:14px;font-weight:600;z-index:200;transition:.25s;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:90vw;text-align:center}
+  .toast.show{transform:translate(-50%,0)}
+  .settings-btns{display:flex;gap:9px;flex-wrap:wrap}
+  #loginScreen{position:fixed;inset:0;z-index:500;background:linear-gradient(145deg,#12263a,#1b3653 60%,#0f766e);display:flex;align-items:center;justify-content:center;padding:16px}
+  #loginScreen.hidden{display:none}
+  .login-card{background:#fff;border-radius:20px;padding:28px 24px;width:100%;max-width:400px;box-shadow:0 24px 60px rgba(0,0,0,.4);animation:pop .18s ease}
+  .login-card .logo{margin:0 auto 12px;width:54px;height:54px;font-size:20px;border-radius:14px}
+  .login-card h2{text-align:center;font-size:20px}
+  .login-card p.sub2{text-align:center;font-size:13px;color:var(--muted);margin:6px 0 18px}
+  .login-error{display:none;background:var(--red-bg);color:var(--red);border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:12px;text-align:center}
+  .login-error.show{display:block}
+  .login-check{display:flex;align-items:center;gap:8px;font-size:13px;color:#344054;margin:8px 0 2px}
+  .login-card .btn-primary{width:100%;justify-content:center;padding:12px;font-size:15px;margin-top:12px}
+  .shake{animation:shake .3s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .warn-banner{background:#fff7ed;border:1.5px dashed var(--accent2);border-radius:var(--radius);padding:13px 16px;display:none;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .warn-banner.show{display:flex}
+  .warn-banner p{font-size:14px;flex:1;min-width:220px}
+  .sync-status{display:flex;align-items:center;gap:9px;background:#f3f6fb;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:13.5px;margin:10px 0;flex-wrap:wrap}
+  .sync-dot{width:11px;height:11px;border-radius:50%;background:#94a3b8;flex-shrink:0}
+  .sync-dot.on{background:#16a34a;box-shadow:0 0 0 4px #dcfce7}
+  .sync-dot.busy{background:#f59e0b;box-shadow:0 0 0 4px #fef3c7}
+  .sync-dot.err{background:#dc2626;box-shadow:0 0 0 4px #fee4e2}
+  .sync-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .sync-row input{flex:1;min-width:230px}
+  .howto{margin-top:6px;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px 16px}
+  .howto summary{font-weight:700;font-size:14px;cursor:pointer;color:#92400e}
+  .howto ol{margin:10px 0 4px 20px;font-size:13.5px;color:#44403c}
+  .howto li{margin-bottom:6px}
+  .howto code{background:#fef3c7;padding:1px 6px;border-radius:6px;font-size:12.5px}
+  .footer-note{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px}
+  .row-actions{display:flex;gap:6px;flex-wrap:wrap}
+  @media print{
+    .topbar,.tabsbar,.header-actions,.toolbar,.btn,.settings-btns,.banner{display:none!important}
+    body{background:#fff}.container{padding:0}
+    .tab-pane{display:none!important}.tab-pane.active{display:block!important}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-card" id="loginCard">
+    <div class="logo">AH</div>
+    <h2>Account Hisab Manager</h2>
+    <p class="sub2">Apna hisaab dekhne ke liye login karo 🔒</p>
+    <form id="loginForm">
+      <div class="login-error" id="loginError">Galat Login ID ya Password. Dobara try karo.</div>
+      <div class="field required" style="margin-bottom:12px"><label>Login ID</label><input class="f-input" id="loginId" autocomplete="username" placeholder="Apni Login ID likho"></div>
+      <div class="field required"><label>Password</label><input class="f-input" id="loginPass" type="password" autocomplete="current-password" placeholder="Apna Password likho"></div>
+      <label class="login-check"><input type="checkbox" id="showPassChk" onchange="toggleShowPass()"> Password dikhao</label>
+      <label class="login-check"><input type="checkbox" id="rememberChk" checked> Is device par yaad rakho (dobara login nahi maangega)</label>
+      <button type="submit" class="btn btn-primary">🔓 Login Karo</button>
+    </form>
+    <p style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:14px">ID/Password bhool jao to software owner se sampark karo<br>— galat tareeke se ghusne ki koshish ka faayda nahi, data lock hai.</p>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">AH</div>
+      <div>
+        <h1>Account Hisab Manager</h1>
+        <p>Listing Business ke liye — kisko kaun-sa account diya, kiski payment baki hai</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" onclick="openPersonModal()">+ Naya Banda</button>
+      <button class="btn btn-outline" onclick="openAccountModal()">+ Account Diya/Liya</button>
+      <button class="btn btn-primary" onclick="openPaymentModal()">💰 Payment Add Karo</button>
+      <button class="btn btn-outline" onclick="lockApp()" title="Software lock karo">🔒 Lock</button>
+    </div>
+  </div>
+</header>
+
+<div class="tabsbar">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
+    <button class="tab-btn" data-tab="persons">👥 Bande (Customers)</button>
+    <button class="tab-btn" data-tab="accounts">📋 Saare Accounts</button>
+    <button class="tab-btn" data-tab="payments">💸 Payment Hisab</button>
+  </div>
+</div>
+
+<main class="container">
+
+  <!-- DASHBOARD -->
+  <section id="tab-dashboard" class="tab-pane active">
+    <div class="banner" id="demoBanner">
+      <span style="font-size:22px">🧪</span>
+      <p><b>Ye demo data hai</b> — aapko software samjhane ke liye kuch sample bande aur accounts dale gaye hain. Apna asal hisab shuru karne ke liye demo data hata dein.</p>
+      <button class="btn btn-primary btn-sm" onclick="clearDemoData()">Demo Data Hatao, Mera Hisab Shuru Karo</button>
+    </div>
+    <div class="warn-banner" id="defaultCredBanner">
+      <span style="font-size:22px">🔐</span>
+      <p><b>Default password chal raha hai!</b> Upar wali Login ID (<b>admin</b>) ka password turant badal lo — neeche Settings mein <b>"Login ID / Password Badlein"</b> dabbe mein. Jab tak nahi badloge, ye warning dikhti rahegi.</p>
+      <button class="btn btn-primary btn-sm" onclick="document.getElementById('changePassPanel').scrollIntoView({behavior:'smooth'})">Password Badlo Abhi</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="label">🟢 Mujhe Lena Baki Hai</div>
+        <div class="value v-green" id="statLena">₹0</div>
+        <div class="sub">Customers se jo payment aani baki hai</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">🔴 Mujhe Dena Baki Hai</div>
+        <div class="value v-red" id="statDena">₹0</div>
+        <div class="sub">Suppliers ko jo payment deni baki hai</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">📋 Live Accounts</div>
+        <div class="value v-navy" id="statAccounts">0</div>
+        <div class="sub" id="statAccountsSub">Chal rahe accounts</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">👥 Kul Bande</div>
+        <div class="value v-navy" id="statPersons">0</div>
+        <div class="sub" id="statPersonsSub">Customers + Suppliers</div>
+      </div>
+    </div>
+
+    <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+      <div class="stat-card">
+        <div class="label">⚠️ Overdue (Due Nikal Gaya)</div>
+        <div class="value v-red" id="statOverdue" style="font-size:21px">0 accounts</div>
+        <div class="sub">Jinki payment date nikal chuki hai</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">⏰ Agle 7 Din Mein Due</div>
+        <div class="value v-amber" id="statDue7" style="font-size:21px">0 accounts</div>
+        <div class="sub">15 din / monthly cycle wale</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">✅ Is Mahine Mila (Payment Aayi)</div>
+        <div class="value v-green" id="statMonthMila" style="font-size:21px">₹0</div>
+        <div class="sub">Customers ne jo diya</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">💸 Is Mahine Diya (Payment Di)</div>
+        <div class="value v-amber" id="statMonthDiya" style="font-size:21px">₹0</div>
+        <div class="sub">Suppliers ko jo diya</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h3>⏰ Due Reminders — Kaunsi Payment Kab Baki Hai</h3>
+        <p class="hint">15 din / monthly cycle aur fixed accounts — sabki next due date yahan dikhegi.</p>
+        <div id="upcomingList"></div>
+      </div>
+      <div class="panel">
+        <h3>🧾 Aakhri Payments (Hisab)</h3>
+        <p class="hint">Kisko kitni payment di aur kisse kitni mili — latest entries.</p>
+        <div id="recentPayments"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:14px">
+      <h3>👥 Banda-wise Hisab — Kisko Kaun-sa Account, Kitna Baki</h3>
+      <p class="hint">Har bande ke saare accounts aur total lena/dena baki ek nazar mein.</p>
+      <div class="table-wrap" style="border:none">
+        <table>
+          <thead><tr><th>Banda</th><th>Mobile</th><th>Accounts</th><th>Type</th><th>Mujhe Lena Baki</th><th>Mujhe Dena Baki</th><th>Next Due</th><th></th></tr></thead>
+          <tbody id="personSummaryBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:14px">
+      <h3>☁️ Google Sheet Sync — Data Hamesha Safe aur Updated</h3>
+      <p class="hint" style="margin-bottom:0">Ek baar Google Sheet connect kar do — phir har naya banda, account aur payment <b>auto-sync</b> hota rahega. Phone ya browser badal jao, data Sheet mein safe milega.</p>
+      <div class="sync-status">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncStatusText" style="flex:1;min-width:220px">Abhi Google Sheet connected nahi hai — data sirf is browser mein hai.</span>
+        <span id="lastSyncText" style="color:var(--muted);font-size:12.5px"></span>
+      </div>
+      <div class="sync-row">
+        <input class="f-input" id="syncUrlInput" type="url" placeholder="Google Apps Script Web App URL yahan paste karo (https://script.google.com/macros/s/.../exec)">
+      </div>
+      <div class="settings-btns">
+        <button class="btn btn-green btn-sm" onclick="saveSyncUrl()">🔗 Connect Karo</button>
+        <button class="btn btn-dark btn-sm" onclick="syncNow(true)">⬆️ Abhi Sheet Par Sync Karo</button>
+        <button class="btn btn-outline btn-sm" onclick="pullFromSheet(true)">⬇️ Sheet Se Latest Data Lao</button>
+        <button class="btn btn-outline btn-sm" onclick="disconnectSheet()">Disconnect</button>
+      </div>
+      <details class="howto">
+        <summary>📖 Google Sheet Connect Kaise Karein? (Sirf Ek Baar — 5 Minute)</summary>
+        <ol>
+          <li><b>Google Drive</b> mein ek nayi <b>Google Sheet</b> banao (naam jaise: <i>Account Hisab</i>).</li>
+          <li>Sheet ke upar menu mein <b>Extensions → Apps Script</b> kholo. Wahan ka purana code delete karke <b>Code.gs</b> file ka code paste karo (yeh file software ke saath di gayi hai) aur <b>Save 💾</b> dabao.</li>
+          <li>Function dropdown mein <b>setup</b> chuno aur <b>Run ▶</b> dabao — Google permission maangega, <b>Allow</b> kar do. Sheet mein <code>Persons</code>, <code>Accounts</code>, <code>Payments</code> tabs ban jayenge.</li>
+          <li><b>Deploy → New Deployment → Web app</b> chuno: <i>Execute as: Me</i> aur <i>Who has access: Anyone</i>. <b>Deploy</b> dabao aur jo <b>Web app URL</b> mile (…<code>/exec</code> wala), use copy karo.</li>
+          <li>Upar wale box mein wo URL paste karke <b>Connect Karo</b> dabao. Bas ho gaya! ✅</li>
+          <li>Ab har change auto Sheet mein sync hoga — Sheet kholkar dekh sakte ho.</li>
+        </ol>
+        <p style="font-size:12.5px;color:#92400e;margin-top:4px">⚠️ <b>URL kisi ke saath share mat karna</b> — ye aapke data ki chaabi hai. Jisko URL milega wo data dekh/sync kar sakta hai.</p>
+      </details>
+    </div>
+
+    <div class="panel" id="changePassPanel" style="margin-bottom:14px">
+      <h3>🔐 Login ID / Password Badlein</h3>
+      <p class="hint">Naya ID/password yahan set karo — website khulne par wahi maangega. Password kam se kam 8 akshar ka banao (letter + number mila kar best). Asli password kabhi save nahi hota, sirf uska surakshit hash (unlock code) save hota hai.</p>
+      <form id="changePassForm">
+        <div class="form-grid">
+          <div class="field required"><label>Abhi Wala Password</label><input class="f-input" id="cpCurrent" type="password" autocomplete="current-password" required placeholder="Pehle wala password likho"></div>
+          <div class="field required"><label>Nayi Login ID</label><input class="f-input" id="cpNewId" type="text" autocomplete="username" required placeholder="Jaise: rahul123"></div>
+          <div class="field required"><label>Naya Password</label><input class="f-input" id="cpNewPass" type="password" autocomplete="new-password" required placeholder="Kam se kam 8 akshar"></div>
+          <div class="field required"><label>Naya Password Dobara Likho</label><input class="f-input" id="cpConfirm" type="password" autocomplete="new-password" required placeholder="Wahi password phir se likho"></div>
+        </div>
+        <div style="margin-top:12px"><button type="submit" class="btn btn-primary btn-sm">🔐 ID / Password Badlo</button></div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h3>⚙️ Backup (Google Sheet ke alawa extra safety)</h3>
+      <p class="hint">Chaahe to backup file bhi le sakte ho. Note: yahan koi "data saaf karo" button nahi hai — galti se click hone ka koi risk nahi.</p>
+      <div class="settings-btns">
+        <button class="btn btn-dark btn-sm" onclick="exportBackup()">⬇️ Backup Download Karo</button>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('importFile').click()">⬆️ Backup Import Karo</button>
+        <button class="btn btn-outline btn-sm" onclick="downloadDueCSV()">📄 Due List (CSV) Download</button>
+        <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Print Karo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERSONS -->
+  <section id="tab-persons" class="tab-pane">
+    <div class="toolbar">
+      <div class="search-box"><span>🔍</span><input type="text" id="personSearch" placeholder="Bande ka naam ya mobile number search karo..."></div>
+      <div class="spacer"></div>
+      <button class="btn btn-primary" onclick="openPersonModal()">+ Naya Banda Add Karo</button>
+    </div>
+    <div class="persons-grid" id="personsGrid"></div>
+  </section>
+
+  <!-- ACCOUNTS -->
+  <section id="tab-accounts" class="tab-pane">
+    <div class="toolbar">
+      <div class="search-box"><span>🔍</span><input type="text" id="accountSearch" placeholder="Account ya bande ka naam search karo..."></div>
+      <select class="f-input-sm" id="accountDirFilter">
+        <option value="all">Saare Accounts (Diya + Liya)</option>
+        <option value="diya">Sirf Diye hue (Lena hai)</option>
+        <option value="liya">Sirf Liye hue (Dena hai)</option>
+      </select>
+      <select class="f-input-sm" id="accountStatusFilter">
+        <option value="all">Saari Status</option>
+        <option value="overdue">⚠️ Overdue — Due Nikal Gaya</option>
+        <option value="dueSoon">⏰ Due Aane Wala Hai</option>
+        <option value="running">🟢 Running</option>
+        <option value="clear">✅ Hisab Clear</option>
+      </select>
+      <div class="spacer"></div>
+      <button class="btn btn-primary" onclick="openAccountModal()">+ Naya Account</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Account / Product</th><th>Banda</th><th>Type</th><th>Cycle</th><th>Shuruaat</th><th>Next Due</th><th>Paid / Mila</th><th>Baki</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="accountsBody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="accountsEmpty" style="display:none">
+      <div class="big">📋</div><p>Koi account nahi mila. <b>+ Naya Account</b> dabakar pehla account add karo.</p>
+    </div>
+  </section>
+
+  <!-- PAYMENTS -->
+  <section id="tab-payments" class="tab-pane">
+    <div class="toolbar">
+      <select class="f-input-sm" id="paymentTypeFilter">
+        <option value="all">Saari Payments</option>
+        <option value="mila">🟢 Payment Mili (Aayi)</option>
+        <option value="diya">🟠 Payment Di (Di)</option>
+      </select>
+      <select class="f-input-sm" id="paymentPersonFilter"><option value="all">Saare Bande</option></select>
+      <div class="spacer"></div>
+      <button class="btn btn-primary" onclick="openPaymentModal()">💰 Payment Add Karo</button>
+    </div>
+    <div class="panel" style="margin-bottom:14px;padding:14px 18px">
+      <div id="paymentTotals" style="display:flex;gap:26px;flex-wrap:wrap;font-size:14.5px"></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Banda</th><th>Account</th><th>Mila / Diya</th><th>Amount</th><th>Mode</th><th>Note</th><th>Action</th></tr></thead>
+        <tbody id="paymentsBody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="paymentsEmpty" style="display:none">
+      <div class="big">💸</div><p>Abhi koi payment entry nahi hai. <b>Payment Add Karo</b> se pehli entry karo.</p>
+    </div>
+  </section>
+
+  <p class="footer-note">Account Hisab Manager • Google Sheet connected hai to data auto-sync hota hai — nahi to data sirf is browser mein save hota hai • Backup lekar rakhein</p>
+</main>
+
+<!-- PERSON MODAL -->
+<div class="modal-overlay" id="personModal">
+  <div class="modal">
+    <div class="modal-head"><h2 id="personModalTitle">Naya Banda Add Karo</h2><button class="x-btn" onclick="closeModal('personModal')">✕</button></div>
+    <p class="sub">Jis bande ko aapne account diya hai, ya jisse account liya hai — uska record yahan banao.</p>
+    <form id="personForm">
+      <input type="hidden" id="personId">
+      <div class="form-grid">
+        <div class="field required full"><label>Bande ka Naam</label><input class="f-input" id="personName" required placeholder="Jaise: Rahul Sharma"></div>
+        <div class="field"><label>Mobile Number</label><input class="f-input" id="personMobile" placeholder="98XXXXXXXX" maxlength="13"><div class="help">WhatsApp / Call button isi number par kaam karega.</div></div>
+        <div class="field"><label>Ye Banda Kaun Hai?</label>
+          <select class="f-input" id="personType">
+            <option value="customer">Customer — Isko account diya hai (Mujhe payment leni hai)</option>
+            <option value="supplier">Supplier — Isse account liya hai (Mujhe payment deni hai)</option>
+            <option value="both">Dono — Diya bhi hai, liya bhi hai</option>
+          </select>
+        </div>
+        <div class="field full"><label>Note (optional)</label><textarea class="f-input" id="personNote" rows="2" placeholder="Koi bhi extra jaankari..."></textarea></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeModal('personModal')">Band Karo</button>
+        <button type="submit" class="btn btn-primary">💾 Save Karo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ACCOUNT MODAL -->
+<div class="modal-overlay" id="accountModal">
+  <div class="modal">
+    <div class="modal-head"><h2 id="accountModalTitle">Naya Account Add Karo</h2><button class="x-btn" onclick="closeModal('accountModal')">✕</button></div>
+    <p class="sub">Kisko kaun-sa account diya/l iya — aur uski payment kitni hai, 15 din / monthly cycle kya hai — sab yahan likho.</p>
+    <form id="accountForm">
+      <input type="hidden" id="accountId">
+      <div class="form-grid">
+        <div class="field required full"><label>Banda (Kisko Diya / Kisse Liya)</label><select class="f-input" id="accPerson" required></select><div class="help">Banda list mein nahi hai? Pehle upar se "+ Naya Banda" add karo.</div></div>
+        <div class="field required"><label>Account / Product ka Naam</label><input class="f-input" id="accName" required placeholder="Jaise: Netflix Premium, Listing Package..."></div>
+        <div class="field"><label>Platform / Company (optional)</label><input class="f-input" id="accPlatform" placeholder="Jaise: OTT, Amazon, Software..."></div>
+        <div class="field"><label>Account Username / ID (optional)</label><input class="f-input" id="accUsername" placeholder="Email ya username likho (password yahan mat likho)"></div>
+        <div class="field required"><label>Type</label>
+          <select class="f-input" id="accDirection">
+            <option value="diya">Maine bande ko account DIYA → Mujhe payment LENI hai</option>
+            <option value="liya">Maine bande se account LIYA → Mujhe payment DENI hai</option>
+          </select>
+        </div>
+        <div class="field required"><label>Payment Cycle</label>
+          <select class="f-input" id="accBilling" onchange="toggleBillingFields()">
+            <option value="15days">Har 15 Din mein Payment</option>
+            <option value="monthly">Har Mahine (Monthly) Payment</option>
+            <option value="fixed">Fixed Total Amount (Ek hi baar ka hisab)</option>
+          </select>
+        </div>
+        <div class="field cycle-field required"><label id="cycleAmountLabel">Har 15 Din Ki Payment (₹)</label><input class="f-input" id="accCycleAmount" type="number" min="0" step="any" placeholder="500"></div>
+        <div class="field cycle-field"><label>Kul Kitne Cycle Chalenge? (optional)</label><input class="f-input" id="accCycles" type="number" min="1" step="1" placeholder="Khaali = bina limit chalega"><div class="help">Jaise 6 likha to 6 cycle ke baad account band.</div></div>
+        <div class="field fixed-field" style="display:none"><label>Total Amount (₹)</label><input class="f-input" id="accTotalAmount" type="number" min="0" step="any" placeholder="12000"></div>
+        <div class="field required"><label>Account Shuru Karne Ki Date</label><input class="f-input" id="accStartDate" type="date" required></div>
+        <div class="field"><label id="accEndLabel">Expiry Date (optional)</label><input class="f-input" id="accEndDate" type="date"><div class="help" id="accEndHelp">Account kab tak chalega — khaali chhodo to bina expiry.</div></div>
+        <div class="field full"><label>Note (optional)</label><textarea class="f-input" id="accNote" rows="2" placeholder="Koi bhi extra baat..."></textarea></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeModal('accountModal')">Band Karo</button>
+        <button type="submit" class="btn btn-primary">💾 Save Karo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal">
+    <div class="modal-head"><h2 id="paymentModalTitle">Payment Add Karo</h2><button class="x-btn" onclick="closeModal('paymentModal')">✕</button></div>
+    <p class="sub">Kisko kitni payment di, ya kisse kitni mili — entry yahan karo. Baki amount apne-aap update ho jayega.</p>
+    <form id="paymentForm">
+      <input type="hidden" id="paymentId">
+      <div class="form-grid">
+        <div class="field required"><label>Banda</label><select class="f-input" id="payPerson" required onchange="rebuildPayAccounts()"></select></div>
+        <div class="field"><label>Account (optional)</label><select class="f-input" id="payAccount" onchange="autoPayType()"></select><div class="help">Khaali rakha to ye general payment mani jayegi.</div></div>
+        <div class="field required"><label>Payment Kaisi Hui?</label>
+          <select class="f-input" id="payType">
+            <option value="mila">🟢 Payment MILI (Mera paisa aaya)</option>
+            <option value="diya">🟠 Payment DI (Maine paisa diya)</option>
+          </select>
+        </div>
+        <div class="field required"><label>Amount (₹)</label><input class="f-input" id="payAmount" type="number" min="0" step="any" required placeholder="500"></div>
+        <div class="field required"><label>Date</label><input class="f-input" id="payDate" type="date" required></div>
+        <div class="field"><label>Mode</label>
+          <select class="f-input" id="payMode">
+            <option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Other</option>
+          </select>
+        </div>
+        <div class="field full"><label>Note (optional)</label><textarea class="f-input" id="payNote" rows="2" placeholder="Jaise: pehli kist, poora hisab clear..."></textarea></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeModal('paymentModal')">Band Karo</button>
+        <button type="submit" class="btn btn-green">💾 Payment Save Karo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- PERSON DETAIL MODAL -->
+<div class="modal-overlay" id="personDetailModal">
+  <div class="modal wide">
+    <div class="modal-head"><h2 id="detailTitle">Bande ka Hisab</h2><button class="x-btn" onclick="closeModal('personDetailModal')">✕</button></div>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirmModal" style="z-index:300">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head"><h2 id="confirmTitle">Pakka?</h2></div>
+    <p class="sub" id="confirmMsg" style="font-size:14.5px;color:var(--text)"></p>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('confirmModal')">Nahi, Wapas</button>
+      <button class="btn" id="confirmOkBtn" style="background:var(--red);color:#fff">Haan, Deleted Karo</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="importFile" accept=".json,application/json" style="display:none">
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== HELPERS ===================== */
+const $ = id => document.getElementById(id);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmtINR(n){ n = Math.round((+n||0)*100)/100; return "₹" + n.toLocaleString("en-IN",{maximumFractionDigits:2}); }
+function parseDate(s){ if(!s) return null; const p=s.split("-").map(Number); return new Date(p[0],(p[1]||1)-1,p[2]||1); }
+function toISO(d){ const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+function todayISO(){ return toISO(new Date()); }
+function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function addMonths(d,n){ const day=d.getDate(); const x=new Date(d.getFullYear(), d.getMonth()+n, 1); const last=new Date(x.getFullYear(), x.getMonth()+1, 0).getDate(); x.setDate(Math.min(day,last)); return x; }
+function addCycle(start, billing, n){ return billing==="monthly" ? addMonths(start,n) : addDays(start, n*15); }
+function fmtDate(s){ const d=parseDate(s); if(!d) return "—"; return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}); }
+function daysBetween(a,b){ return Math.round((parseDate(toISO(b))-parseDate(toISO(a)))/86400000); }
+function daysAgoISO(n){ return toISO(addDays(new Date(), -n)); }
+function daysAheadISO(n){ return toISO(addDays(new Date(), n)); }
+function initialOf(name){ const w=String(name||"?").trim().split(/\s+/); return ((w[0]||"?")[0] + ((w[1]||"")[0]||"")).toUpperCase(); }
+function waLink(mobile){ let d=String(mobile||"").replace(/\D/g,""); if(!d) return ""; if(d.length===10) d="91"+d; return "https://wa.me/"+d; }
+
+/* ===================== STORAGE ===================== */
+const STORE_KEY = "accountHisabManagerV1";
+let memoryStore = null;
+function storageSet(data){ memoryStore = data; try{ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }catch(e){} }
+function storageGet(){ try{ const v = localStorage.getItem(STORE_KEY); if(v) return JSON.parse(v); }catch(e){} return memoryStore; }
+
+let state = { persons:[], accounts:[], payments:[], meta:{demo:false} };
+
+function saveState(){
+  if(state.meta) state.meta.updatedAt = new Date().toISOString();
+  storageSet(state);
+  if(typeof scheduleCloudSync === "function") scheduleCloudSync();
+}
+function loadState(){
+  const saved = storageGet();
+  if(saved && Array.isArray(saved.persons)){ state = saved; }
+  else { seedDemo(); saveState(); }
+}
+
+/* ===================== LOGIN (ID / PASSWORD) ===================== */
+const AUTH_KEY = "accountHisabAuthV1";
+const AUTH_DEFAULTS = { username:"admin", salt:"ah-login-2026",
+  shaHash:"7301c9e03204138ca1ce444c69c8c0eaceae8839c32898271f0f216f15565b8e",
+  fbHash:"92423133d738d4fc" };
+let memoryAuth = null, memSessionUnlock = false, memRememberUnlock = false;
+
+function storageGetAuthRaw(){
+  try{ const v = localStorage.getItem(AUTH_KEY); if(v) return JSON.parse(v); }catch(e){}
+  return memoryAuth;
+}
+function persistAuth(a){ memoryAuth = a; try{ localStorage.setItem(AUTH_KEY, JSON.stringify(a)); }catch(e){} }
+function fallbackHash(str){
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for(let i=0;i<str.length;i++){ const ch = str.charCodeAt(i); h1 = Math.imul(h1^ch, 2654435761); h2 = Math.imul(h2^ch, 1597334677); }
+  h1 = Math.imul(h1^(h1>>>16), 2246822507) ^ Math.imul(h2^(h2>>>13), 3266489909);
+  h2 = Math.imul(h2^(h2>>>16), 2246822507) ^ Math.imul(h1^(h1>>>13), 3266489909);
+  return (h2>>>0).toString(16).padStart(8,"0") + (h1>>>0).toString(16).padStart(8,"0");
+}
+async function sha256Hex(str){
+  try{
+    if(!(window.crypto && crypto.subtle && crypto.subtle.digest)) return null;
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  }catch(e){ return null; }
+}
+function effectiveAuth(){
+  const saved = storageGetAuthRaw();
+  if(saved && saved.hash) return Object.assign({source:"saved"}, saved);
+  return { username:AUTH_DEFAULTS.username, salt:AUTH_DEFAULTS.salt, hash:AUTH_DEFAULTS.shaHash, fbHash:AUTH_DEFAULTS.fbHash, algo:"default", source:"default" };
+}
+function isUsingDefaultAuth(){ return effectiveAuth().source === "default"; }
+function currentAuthPublic(){ const a = effectiveAuth(); return { username:a.username, salt:a.salt, hash:a.hash, algo:(a.algo==="default"?"sha256":a.algo) }; }
+async function verifyPassword(password, auth){
+  auth = auth || effectiveAuth();
+  const input = auth.salt + ":" + password;
+  if(auth.algo === "default" || !auth.algo){
+    const sha = await sha256Hex(input);
+    if(sha) return sha === auth.hash;
+    return fallbackHash(input) === (auth.fbHash || auth.hash);
+  }
+  let cand;
+  if(auth.algo === "sha256"){ cand = await sha256Hex(input); if(!cand) cand = fallbackHash(input); }
+  else cand = fallbackHash(input);
+  return cand === auth.hash;
+}
+async function makeAuth(username, password){
+  let salt = "";
+  try{ salt = Array.from(crypto.getRandomValues(new Uint8Array(10))).map(b=>b.toString(16).padStart(2,"0")).join(""); }catch(e){}
+  if(!salt) salt = (Date.now().toString(36) + Math.random().toString(36).slice(2,12));
+  const sha = await sha256Hex(salt + ":" + password);
+  if(sha) return { username, salt, hash:sha, algo:"sha256", source:"saved" };
+  return { username, salt, hash:fallbackHash(salt + ":" + password), algo:"fallback", source:"saved" };
+}
+function setUnlocked(remember){
+  memSessionUnlock = true;
+  try{ sessionStorage.setItem("ah_unlocked","1"); }catch(e){}
+  if(remember){
+    memRememberUnlock = true;
+    try{ localStorage.setItem("ah_remember", effectiveAuth().hash); }catch(e){}
+  }
+}
+function clearUnlocked(){
+  memSessionUnlock = false; memRememberUnlock = false;
+  try{ sessionStorage.removeItem("ah_unlocked"); }catch(e){}
+  try{ localStorage.removeItem("ah_remember"); }catch(e){}
+}
+function checkRemembered(){
+  if(memSessionUnlock || memRememberUnlock) return true;
+  try{ if(sessionStorage.getItem("ah_unlocked") === "1") return true; }catch(e){}
+  try{ const tok = localStorage.getItem("ah_remember"); if(tok && tok === effectiveAuth().hash) return true; }catch(e){}
+  return false;
+}
+function toggleShowPass(){ const p = $("loginPass"); p.type = $("showPassChk").checked ? "text" : "password"; }
+function unlockApp(){ $("loginScreen").classList.add("hidden"); }
+function lockApp(){
+  clearUnlocked();
+  document.querySelectorAll(".modal-overlay").forEach(m=>m.classList.remove("open"));
+  $("loginScreen").classList.remove("hidden");
+  $("loginPass").value = ""; $("loginError").classList.remove("show");
+  setTimeout(()=>{ const el=$("loginId"); if(el) el.focus(); }, 60);
+}
+function updateDefaultBanner(){
+  const b = $("defaultCredBanner");
+  if(b) b.classList.toggle("show", isUsingDefaultAuth());
+}
+function initAuth(){
+  const cpId = $("cpNewId");
+  if(cpId) cpId.value = effectiveAuth().username || "";
+  updateDefaultBanner();
+  if(checkRemembered()) unlockApp();
+  else setTimeout(()=>{ const el=$("loginId"); if(el) el.focus(); }, 80);
+}
+$("loginForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const a = effectiveAuth();
+  const idOk = $("loginId").value.trim().toLowerCase() === String(a.username||"").trim().toLowerCase();
+  const passOk = await verifyPassword($("loginPass").value, a);
+  if(idOk && passOk){
+    setUnlocked($("rememberChk").checked);
+    $("loginError").classList.remove("show");
+    unlockApp();
+    toast("✅ Login ho gaya — welcome!");
+  } else {
+    $("loginError").classList.add("show");
+    const card = $("loginCard");
+    card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+    $("loginPass").value = "";
+    setTimeout(()=>{ const el=$("loginPass"); if(el) el.focus(); }, 60);
+  }
+});
+$("changePassForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const current = effectiveAuth();
+  if(!(await verifyPassword($("cpCurrent").value, current))){ toast("Abhi wala password galat hai"); return; }
+  const newId = $("cpNewId").value.trim();
+  const newPass = $("cpNewPass").value, confirmPass = $("cpConfirm").value;
+  if(newId.length < 3){ toast("Login ID kam se kam 3 akshar ki rakho"); return; }
+  if(newPass.length < 8){ toast("Naya password kam se kam 8 akshar ka rakho"); return; }
+  if(newPass !== confirmPass){ toast("Naya password aur dobara wala password match nahi kar raha"); return; }
+  let wasRemembered = false;
+  try{ wasRemembered = !!localStorage.getItem("ah_remember"); }catch(err){}
+  const newAuth = await makeAuth(newId, newPass);
+  persistAuth(newAuth);
+  if(wasRemembered || memRememberUnlock){ memRememberUnlock = true; try{ localStorage.setItem("ah_remember", newAuth.hash); }catch(err){} }
+  $("cpCurrent").value=""; $("cpNewPass").value=""; $("cpConfirm").value="";
+  $("cpNewId").value = newId;
+  updateDefaultBanner();
+  saveState();
+  toast("🔐 Login ID/Password badal gaya — nayi ID se hi login hoga");
+});
+
+/* ===================== GOOGLE SHEET SYNC ===================== */
+const SYNC_CONFIG_KEY = "accountHisabSyncConfigV1";
+let syncConfig = { url:"", auto:true, lastSyncAt:"" };
+let memorySyncConfig = null;
+let suppressSync = false, syncTimer = null, syncInFlight = false, pullInFlight = false;
+
+function loadSyncConfig(){
+  try{ const v = localStorage.getItem(SYNC_CONFIG_KEY); if(v){ syncConfig = Object.assign(syncConfig, JSON.parse(v)); return; } }catch(e){}
+  if(memorySyncConfig) syncConfig = Object.assign(syncConfig, memorySyncConfig);
+}
+function persistSyncConfig(){
+  memorySyncConfig = syncConfig;
+  try{ localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig)); }catch(e){}
+}
+function setSyncUI(cls, text){
+  const dot=$("syncDot"), txt=$("syncStatusText");
+  if(dot) dot.className = "sync-dot" + (cls?" "+cls:"");
+  if(txt && text) txt.textContent = text;
+}
+function fmtDateTime(iso){
+  const d = new Date(iso); if(isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}) + " " +
+         d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+}
+function updateSyncUI(){
+  if(!syncConfig.url){
+    setSyncUI("", "Abhi Google Sheet connected nahi hai — data sirf is browser mein hai. Neeche steps follow karke connect karo.");
+    if($("lastSyncText")) $("lastSyncText").textContent="";
+    return;
+  }
+  setSyncUI("on", "🟢 Google Sheet connected hai — har change auto-sync hoga.");
+  if($("lastSyncText")) $("lastSyncText").textContent = syncConfig.lastSyncAt ? ("Last sync: "+fmtDateTime(syncConfig.lastSyncAt)) : "Abhi tak sync nahi hua — 'Abhi Sheet Par Sync Karo' dabao.";
+}
+function scheduleCloudSync(){
+  if(suppressSync || !syncConfig.url || syncConfig.auto===false) return;
+  setSyncUI("busy", "Change save ho gaya — Google Sheet par sync ho raha hai...");
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(()=>{ syncNow(false); }, 1500);
+}
+async function syncNow(manual){
+  if(syncInFlight) return;
+  if(!syncConfig.url){ updateSyncUI(); if(manual) toast("Pehle Google Sheet ka URL paste karke Connect karo"); return; }
+  syncInFlight = true;
+  setSyncUI("busy", "Sync ho raha hai... Google Sheet par data bheja ja raha hai.");
+  try{
+    const payload = { action:"save", updatedAt:(state.meta&&state.meta.updatedAt)||new Date().toISOString(),
+      persons:state.persons, accounts:state.accounts, payments:state.payments, auth:currentAuthPublic() };
+    const resp = await fetch(syncConfig.url, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload) });
+    let data=null; try{ data = await resp.json(); }catch(e){}
+    if(!resp.ok && !(data && data.ok)) throw new Error("bad response");
+    if(data && data.ok===false) throw new Error(data.error||"sheet error");
+    syncConfig.lastSyncAt = new Date().toISOString(); persistSyncConfig(); updateSyncUI();
+    if(manual) toast("✅ Google Sheet par sync ho gaya!");
+  }catch(err){
+    setSyncUI("err", "Sync fail ho gaya — URL check karo. Data is browser mein safe hai, dobara 'Abhi Sheet Par Sync Karo' dabao.");
+    if(manual) toast("❌ Sync fail — URL …/exec wala hai ya nahi, aur Deploy mein access 'Anyone' hai ya nahi, check karo");
+  }finally{ syncInFlight = false; }
+}
+function normalizeDateVal(v){
+  if(v==null) return "";
+  const s=String(v).trim();
+  const m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? m[0] : s;
+}
+function normalizeRemoteState(data){
+  return {
+    persons:(data.persons||[]).map(p=>({ id:String(p.id||uid()), name:String(p.name||""), mobile:p.mobile==null?"":String(p.mobile), type:p.type||"customer", note:String(p.note||""), createdAt:normalizeDateVal(p.createdAt) })),
+    accounts:(data.accounts||[]).map(a=>({ id:String(a.id||uid()), personId:String(a.personId||""), name:String(a.name||""), platform:String(a.platform||""), username:String(a.username||""), direction:a.direction||"diya", billing:a.billing||"monthly", cycleAmount:a.cycleAmount==null?"":a.cycleAmount, cycles:a.cycles==null?"":a.cycles, totalAmount:a.totalAmount==null?"":a.totalAmount, startDate:normalizeDateVal(a.startDate), endDate:normalizeDateVal(a.endDate), note:String(a.note||""), createdAt:normalizeDateVal(a.createdAt) })),
+    payments:(data.payments||[]).map(p=>({ id:String(p.id||uid()), personId:String(p.personId||""), accountId:p.accountId?String(p.accountId):"", amount:+p.amount||0, date:normalizeDateVal(p.date), type:p.type||"mila", mode:String(p.mode||"Cash"), note:String(p.note||"") })),
+    meta:{ demo:false, updatedAt:data.updatedAt||"" }
+  };
+}
+function applyRemoteState(data){
+  suppressSync = true;
+  state = normalizeRemoteState(data);
+  if(data.auth && data.auth.hash){
+    persistAuth({ username:String(data.auth.username||"admin"), salt:String(data.auth.salt||""), hash:String(data.auth.hash), algo:data.auth.algo||"sha256", source:"saved" });
+  }
+  storageSet(state);
+  suppressSync = false;
+  renderAll();
+}
+async function pullFromSheet(manual){
+  if(pullInFlight) return;
+  if(!syncConfig.url){ updateSyncUI(); if(manual) toast("Pehle Google Sheet ka URL paste karke Connect karo"); return; }
+  pullInFlight = true;
+  setSyncUI("busy", "Google Sheet se latest data laaya ja raha hai...");
+  try{
+    const url = syncConfig.url + (syncConfig.url.includes("?")?"&":"?") + "action=load";
+    const resp = await fetch(url, { method:"GET" });
+    if(!resp.ok) throw new Error("bad response");
+    const data = await resp.json();
+    if(!data || data.ok===false) throw new Error((data&&data.error)||"sheet error");
+    const hasRemote = ((data.persons&&data.persons.length)||(data.accounts&&data.accounts.length)||(data.payments&&data.payments.length)||data.updatedAt);
+    syncConfig.lastSyncAt = new Date().toISOString(); persistSyncConfig();
+    if(!hasRemote){ updateSyncUI(); await syncNow(manual); return; }
+    const remoteUpdated = data.updatedAt||"";
+    const localUpdated = (state.meta&&state.meta.updatedAt)||"";
+    if(remoteUpdated && remoteUpdated>localUpdated){
+      applyRemoteState(data); updateSyncUI();
+      toast("☁️ Google Sheet se latest data aa gaya!");
+    } else if(remoteUpdated && remoteUpdated===localUpdated){
+      updateSyncUI();
+      if(manual) toast("✅ Sheet aur browser ka data ek jaise hain (sab latest hai)");
+    } else {
+      if(manual){
+        updateSyncUI();
+        showConfirm("Sheet Se Data Lao?","Sheet wala data is browser ke data se alag hai. 'Haan' dabane se Sheet wala data is browser mein aa jayega (browser ka alag data replace ho jayega). Agar browser wala data naya hai to pehle 'Abhi Sheet Par Sync Karo' karo.","Haan, Sheet Wala Lao",()=>{
+          applyRemoteState(data); updateSyncUI(); toast("☁️ Sheet wala data aa gaya!");
+        });
+      } else {
+        await syncNow(false);
+      }
+    }
+  }catch(err){
+    setSyncUI("err", "Sheet se connect nahi hua — URL check karo (…/exec wala) aur Deploy access 'Anyone' hai ya nahi.");
+    if(manual) toast("❌ Connect fail — URL sahi paste karo, jaise steps mein likha hai");
+  }finally{ pullInFlight = false; }
+}
+function saveSyncUrl(){
+  const url = ($("syncUrlInput").value||"").trim();
+  if(!url){ toast("Pehle Apps Script ka Web App URL paste karo"); return; }
+  if(url.indexOf("https://script.google.com/")!==0){ toast("Sahi URL paste karo — https://script.google.com/macros/s/.../exec wala"); return; }
+  syncConfig.url = url; persistSyncConfig(); updateSyncUI();
+  toast("🔗 Connect ho raha hai...");
+  pullFromSheet(false);
+}
+function disconnectSheet(){
+  syncConfig.url=""; persistSyncConfig();
+  if($("syncUrlInput")) $("syncUrlInput").value="";
+  updateSyncUI();
+  toast("Disconnect ho gaya — Sheet mein pada data Sheet mein hi safe hai");
+}
+
+/* ===================== DEMO DATA ===================== */
+function seedDemo(){
+  const p1=uid(),p2=uid(),p3=uid(),p4=uid(),p5=uid(),p6=uid();
+  const a1=uid(),a2=uid(),a3=uid(),a4=uid(),a5=uid(),a6=uid(),a7=uid();
+  state = {
+    meta:{demo:true},
+    persons:[
+      {id:p1,name:"Rahul Sharma",mobile:"9876543210",type:"customer",note:"OTT accounts leta hai",createdAt:daysAgoISO(45)},
+      {id:p2,name:"Priya Verma",mobile:"9812345678",type:"customer",note:"",createdAt:daysAgoISO(70)},
+      {id:p3,name:"Aman Gupta",mobile:"9988776655",type:"supplier",note:"Software subscription supplier",createdAt:daysAgoISO(40)},
+      {id:p4,name:"Neha Singh",mobile:"9123456780",type:"customer",note:"Listing package — 15 din cycle",createdAt:daysAgoISO(18)},
+      {id:p5,name:"Vikas Traders",mobile:"9000011111",type:"supplier",note:"Bulk accounts supplier",createdAt:daysAgoISO(25)},
+      {id:p6,name:"Rohit Kumar",mobile:"9555511111",type:"customer",note:"Website listing package",createdAt:daysAgoISO(22)}
+    ],
+    accounts:[
+      {id:a1,personId:p1,name:"Netflix Premium Account",platform:"OTT",username:"rahul@mail.com",direction:"diya",billing:"monthly",cycleAmount:499,cycles:"",totalAmount:"",startDate:daysAgoISO(40),endDate:"",note:"",createdAt:daysAgoISO(40)},
+      {id:a2,personId:p2,name:"Amazon Prime Account",platform:"OTT",username:"priya@mail.com",direction:"diya",billing:"monthly",cycleAmount:299,cycles:"",totalAmount:"",startDate:daysAgoISO(65),endDate:"",note:"Is mahine ki payment baki hai",createdAt:daysAgoISO(65)},
+      {id:a3,personId:p3,name:"Software Subscription",platform:"Software",username:"",direction:"liya",billing:"monthly",cycleAmount:1500,cycles:"",totalAmount:"",startDate:daysAgoISO(35),endDate:"",note:"",createdAt:daysAgoISO(35)},
+      {id:a4,personId:p4,name:"15 Din Listing Package",platform:"Listing",username:"",direction:"diya",billing:"15days",cycleAmount:800,cycles:"",totalAmount:"",startDate:daysAgoISO(16),endDate:"",note:"Pehti payment baki hai",createdAt:daysAgoISO(16)},
+      {id:a5,personId:p5,name:"Bulk Accounts Pack",platform:"Accounts",username:"",direction:"liya",billing:"15days",cycleAmount:5000,cycles:"",totalAmount:"",startDate:daysAgoISO(20),endDate:"",note:"",createdAt:daysAgoISO(20)},
+      {id:a6,personId:p6,name:"Website Listing Package",platform:"Website",username:"",direction:"diya",billing:"fixed",cycleAmount:"",cycles:"",totalAmount:12000,startDate:daysAgoISO(20),endDate:daysAheadISO(10),note:"Poora amount 2 kishto me",createdAt:daysAgoISO(20)},
+      {id:a7,personId:p1,name:"YouTube Premium",platform:"OTT",username:"",direction:"diya",billing:"15days",cycleAmount:199,cycles:"",totalAmount:"",startDate:daysAgoISO(7),endDate:"",note:"",createdAt:daysAgoISO(7)}
+    ],
+    payments:[
+      {id:uid(),personId:p1,accountId:a1,amount:499,date:daysAgoISO(40),type:"mila",mode:"UPI",note:"Pehla mahina"},
+      {id:uid(),personId:p1,accountId:a1,amount:499,date:daysAgoISO(10),type:"mila",mode:"UPI",note:"Dusra mahina (advance)"},
+      {id:uid(),personId:p2,accountId:a2,amount:299,date:daysAgoISO(60),type:"mila",mode:"Cash",note:"Pehla mahina"},
+      {id:uid(),personId:p3,accountId:a3,amount:1500,date:daysAgoISO(34),type:"diya",mode:"Bank Transfer",note:"Pehla mahina diya"},
+      {id:uid(),personId:p5,accountId:a5,amount:5000,date:daysAgoISO(19),type:"diya",mode:"UPI",note:"Pehla 15 din cycle"},
+      {id:uid(),personId:p6,accountId:a6,amount:4000,date:daysAgoISO(15),type:"mila",mode:"Bank Transfer",note:"Pehli kist"},
+      {id:uid(),personId:p6,accountId:a6,amount:3000,date:daysAgoISO(3),type:"mila",mode:"UPI",note:"Dusri kist"},
+      {id:uid(),personId:p1,accountId:a7,amount:199,date:daysAgoISO(7),type:"mila",mode:"UPI",note:"Pehla 15 din"}
+    ]
+  };
+}
+
+/* ===================== HISAB CALCULATION ===================== */
+const personById = id => state.persons.find(p=>p.id===id);
+const accountById = id => state.accounts.find(a=>a.id===id);
+
+function paidForAccount(accId){ return state.payments.filter(p=>p.accountId===accId).reduce((s,p)=>s+(+p.amount||0),0); }
+
+function accountStats(a){
+  const today = parseDate(todayISO());
+  const start = parseDate(a.startDate) || today;
+  const paid = paidForAccount(a.id);
+  let expectedNow=0, totalPlan=null, nextDue=null, completed=0;
+  const isCycle = a.billing==="15days" || a.billing==="monthly";
+  const capCycles = isCycle && a.cycles ? parseInt(a.cycles,10) : null;
+
+  if(isCycle){
+    let c=0, guard=0;
+    while(guard++<600){
+      const end = addCycle(start, a.billing, c+1);
+      if(end <= today){ c++; if(capCycles && c>=capCycles) break; }
+      else break;
+    }
+    completed=c;
+    expectedNow = completed * (+a.cycleAmount||0);
+    if(capCycles){ totalPlan = capCycles*(+a.cycleAmount||0); expectedNow = Math.min(expectedNow,totalPlan); }
+    if(!capCycles || completed<capCycles) nextDue = toISO(addCycle(start, a.billing, completed+1));
+  } else {
+    totalPlan = +a.totalAmount||0;
+    const dueISO = a.endDate || a.startDate;
+    const dueDate = parseDate(dueISO) || start;
+    expectedNow = (today >= dueDate) ? totalPlan : 0;
+    nextDue = dueISO || a.startDate;
+    completed = (today>=dueDate)?1:0;
+  }
+  const dueNow = Math.max(expectedNow - paid, 0);
+  const totalBaki = totalPlan!=null ? Math.max(totalPlan - paid, 0) : dueNow;
+  const advance = Math.max(paid - expectedNow, 0);
+  const expired = a.endDate && parseDate(a.endDate) < today;
+  const status = statusOf(a, {paid,totalPlan,dueNow,totalBaki,nextDue,expired,isCycle});
+  return {paid, expectedNow, dueNow, totalPlan, totalBaki, advance, nextDue, completed, expired, status};
+}
+
+function statusOf(a, s){
+  if(s.totalPlan!=null && s.paid>=s.totalPlan && s.totalPlan>0) return {key:"clear",label:"✅ Hisab Clear",cls:"b-green"};
+  if(s.dueNow>0) return {key:"overdue",label:"⚠️ Baki — Due Nikal Gaya",cls:"b-red"};
+  if(s.expired && s.totalBaki>0) return {key:"expired",label:"⏰ Expired",cls:"b-red"};
+  if(s.isCycle && s.paid>0 && s.dueNow===0) return {key:"clear",label: s.advance>0?"✅ Clear (Advance Hai)":"✅ Cycle Clear",cls:"b-green"};
+  if(s.nextDue){
+    const d = daysBetween(todayISO(), s.nextDue);
+    if(d>=0 && d<=7 && s.totalBaki>0) return {key:"dueSoon",label:"⏰ Due Aane Wala Hai",cls:"b-amber"};
+    if(d<0 && s.totalBaki>0) return {key:"overdue",label:"⚠️ Baki — Due Nikal Gaya",cls:"b-red"};
+  }
+  return {key:"running",label:"🟢 Running",cls:"b-blue"};
+}
+
+function personTotals(personId){
+  const accs = state.accounts.filter(a=>a.personId===personId);
+  let lena=0, dena=0, nextDue=null;
+  accs.forEach(a=>{
+    const s=accountStats(a);
+    const dashboardBaki = s.totalPlan!=null ? s.totalBaki : s.dueNow;
+    if(a.direction==="diya") lena+=dashboardBaki; else dena+=dashboardBaki;
+    if(s.nextDue && s.totalBaki>0){ if(!nextDue || s.nextDue<nextDue) nextDue=s.nextDue; }
+  });
+  const pays = state.payments.filter(p=>p.personId===personId);
+  return {
+    accounts:accs, lena, dena, nextDue,
+    mila: pays.filter(p=>p.type==="mila").reduce((s,p)=>s+(+p.amount||0),0),
+    diya: pays.filter(p=>p.type==="diya").reduce((s,p)=>s+(+p.amount||0),0)
+  };
+}
+
+function billingLabel(a){
+  if(a.billing==="15days") return "15 Din Cycle";
+  if(a.billing==="monthly") return "Monthly";
+  return "Fixed Total";
+}
+function cycleAmountLabel(a){
+  const s=accountStats(a);
+  if(a.billing==="fixed") return fmtINR(a.totalAmount)+" total";
+  return fmtINR(a.cycleAmount) + (a.billing==="15days"? " / 15 din" : " / mahina");
+}
+
+/* ===================== UI COMMON ===================== */
+let toastTimer=null;
+function toast(msg){
+  const t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2600);
+}
+function closeModal(id){ $(id).classList.remove("open"); }
+function openModal(id){ $(id).classList.add("open"); }
+document.querySelectorAll(".modal-overlay").forEach(ov=>{
+  ov.addEventListener("mousedown", e=>{ if(e.target===ov) ov.classList.remove("open"); });
+});
+let confirmCallback=null;
+function showConfirm(title,msg,okLabel,cb){
+  $("confirmTitle").textContent=title; $("confirmMsg").textContent=msg;
+  $("confirmOkBtn").textContent=okLabel||"Haan, Deleted Karo";
+  confirmCallback=cb; openModal("confirmModal");
+}
+$("confirmOkBtn").addEventListener("click",()=>{ closeModal("confirmModal"); if(confirmCallback) confirmCallback(); confirmCallback=null; });
+
+document.querySelectorAll(".tab-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".tab-pane").forEach(s=>s.classList.remove("active"));
+    btn.classList.add("active");
+    $("tab-"+btn.dataset.tab).classList.add("active");
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+
+/* ===================== DASHBOARD ===================== */
+function renderDashboard(){
+  let lena=0, dena=0, live=0, overdue=0, due7=0;
+  const upcoming=[];
+  state.accounts.forEach(a=>{
+    const s=accountStats(a);
+    const db = s.totalPlan!=null ? s.totalBaki : s.dueNow;
+    if(a.direction==="diya") lena+=db; else dena+=db;
+    const isDone = s.totalPlan!=null && s.paid>=s.totalPlan;
+    if(!isDone && !s.expired) live++;
+    if(s.status.key==="overdue") overdue++;
+    if(s.nextDue && s.totalBaki>0){
+      const d=daysBetween(todayISO(), s.nextDue);
+      if(d>=0 && d<=7) due7++;
+      upcoming.push({acc:a, stats:s, days:d});
+    }
+  });
+  const now=new Date();
+  const isThisMonth = iso=>{ const d=parseDate(iso); return d && d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear(); };
+  const monthMila = state.payments.filter(p=>p.type==="mila"&&isThisMonth(p.date)).reduce((s,p)=>s+(+p.amount||0),0);
+  const monthDiya = state.payments.filter(p=>p.type==="diya"&&isThisMonth(p.date)).reduce((s,p)=>s+(+p.amount||0),0);
+
+  $("statLena").textContent=fmtINR(lena);
+  $("statDena").textContent=fmtINR(dena);
+  $("statAccounts").textContent=live;
+  $("statAccountsSub").textContent = state.accounts.length+" kul accounts, "+live+" live";
+  $("statPersons").textContent=state.persons.length;
+  $("statPersonsSub").textContent = state.persons.filter(p=>p.type==="customer").length+" customers • "+state.persons.filter(p=>p.type==="supplier").length+" suppliers";
+  $("statOverdue").textContent=overdue+" accounts";
+  $("statDue7").textContent=due7+" accounts";
+  $("statMonthMila").textContent=fmtINR(monthMila);
+  $("statMonthDiya").textContent=fmtINR(monthDiya);
+  $("demoBanner").classList.toggle("show", !!(state.meta&&state.meta.demo));
+  updateDefaultBanner();
+
+  upcoming.sort((x,y)=> (x.stats.nextDue||"9999") < (y.stats.nextDue||"9999") ? -1 : 1);
+  const upEl=$("upcomingList");
+  if(!upcoming.length){
+    upEl.innerHTML='<div class="empty" style="padding:20px"><div class="big">🎉</div><p>Koi due payment nahi hai. Sab hisab chalta hua!</p></div>';
+  } else {
+    upEl.innerHTML = upcoming.slice(0,10).map(u=>{
+      const p=personById(u.acc.personId); if(!p) return "";
+      const s=u.stats;
+      const bakiText = u.acc.direction==="diya" ? "Lena hai" : "Dena hai";
+      const amt = s.totalPlan!=null ? s.totalBaki : s.dueNow;
+      let whenTxt, whenCls;
+      if(u.days<0){ whenTxt=Math.abs(u.days)+" din overdue"; whenCls="v-red"; }
+      else if(u.days===0){ whenTxt="Aaj due hai!"; whenCls="v-red"; }
+      else if(u.days===1){ whenTxt="Kal due hai"; whenCls="v-amber"; }
+      else { whenTxt=u.days+" din mein due"; whenCls="v-amber"; }
+      return '<div class="due-item'+(u.days<=0?' overdue':'')+'">'+
+        '<div class="who"><b>'+esc(u.acc.name)+' — '+esc(p.name)+'</b>'+
+        '<span>'+billingLabel(u.acc)+' • '+esc(cycleAmountLabel(u.acc))+' • <b style="color:'+(u.acc.direction==="diya"?'var(--green)':'var(--red)')+'">'+fmtINR(amt)+' '+bakiText+'</b></span></div>'+
+        '<div class="due-date"><b class="'+whenCls+'">'+fmtDate(s.nextDue)+'</b><span>'+whenTxt+'</span></div>'+
+        '<button class="btn btn-green btn-sm" onclick="openPaymentModal({personId:\''+p.id+'\',accountId:\''+u.acc.id+'\'})">+ Payment</button>'+
+      '</div>';
+    }).join("");
+  }
+
+  const recent=[...state.payments].sort((a,b)=> b.date<a.date?-1:1).slice(0,8);
+  const rpEl=$("recentPayments");
+  if(!recent.length) rpEl.innerHTML='<div class="empty" style="padding:20px"><p>Abhi koi payment entry nahi hai.</p></div>';
+  else rpEl.innerHTML=recent.map(p=>{
+    const person=personById(p.personId);
+    const acc=p.accountId?accountById(p.accountId):null;
+    return '<div class="due-item"><div class="who"><b>'+esc(person?person.name:"(Banda delete)")+(acc?' • '+esc(acc.name):'')+'</b>'+
+      '<span>'+fmtDate(p.date)+' • '+esc(p.mode||"")+ (p.note?' • '+esc(p.note):'') +'</span></div>'+
+      '<span class="badge '+(p.type==="mila"?'b-green':'b-orange')+'">'+(p.type==="mila"?"MILA":"DIYAA")+'</span>'+
+      '<span class="amt">'+fmtINR(p.amount)+'</span></div>';
+  }).join("");
+
+  const rows=state.persons.map(p=>{
+    const t=personTotals(p.id);
+    const typeBadge = p.type==="customer"?'<span class="badge b-blue">Customer (diya hai)</span>': p.type==="supplier"?'<span class="badge b-orange">Supplier (liya hai)</span>':'<span class="badge b-grey">Dono</span>';
+    return '<tr><td><b>'+esc(p.name)+'</b></td><td>'+esc(p.mobile||"—")+'</td><td>'+t.accounts.length+'</td><td>'+typeBadge+'</td>'+
+      '<td class="amt" style="color:var(--green)">'+(t.lena?fmtINR(t.lena):"—")+'</td>'+
+      '<td class="amt" style="color:var(--red)">'+(t.dena?fmtINR(t.dena):"—")+'</td>'+
+      '<td>'+(t.nextDue?fmtDate(t.nextDue):"—")+'</td>'+
+      '<td><button class="btn btn-outline btn-sm" onclick="viewPerson(\''+p.id+'\')">Hisab Dekho</button></td></tr>';
+  }).join("");
+  $("personSummaryBody").innerHTML = rows || '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:26px">Abhi koi banda add nahi hai. "+ Naya Banda" se shuru karo.</td></tr>';
+}
+
+/* ===================== PERSONS ===================== */
+let personSearchQ="";
+function renderPersons(){
+  const grid=$("personsGrid");
+  const list=state.persons.filter(p=>{
+    if(!personSearchQ) return true;
+    const q=personSearchQ.toLowerCase();
+    return p.name.toLowerCase().includes(q) || String(p.mobile||"").includes(q);
+  });
+  if(!list.length){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="big">👥</div><p>Abhi koi banda nahi mila.<br><b>+ Naya Banda Add Karo</b> button se pehla banda add karo.</p></div>';
+    return;
+  }
+  grid.innerHTML=list.map(p=>{
+    const t=personTotals(p.id);
+    const typeBadge = p.type==="customer"?'<span class="badge b-blue">Customer</span>': p.type==="supplier"?'<span class="badge b-orange">Supplier</span>':'<span class="badge b-grey">Dono</span>';
+    const wa=waLink(p.mobile);
+    return '<div class="person-card">'+
+      '<div class="person-head"><div class="avatar">'+esc(initialOf(p.name))+'</div><div style="flex:1;min-width:0"><b>'+esc(p.name)+'</b><span>'+esc(p.mobile||"Mobile nahi diya")+'</span></div>'+typeBadge+'</div>'+
+      '<div class="p-rows">'+
+        '<div class="p-row"><div class="l">🟢 Lena Baki</div><div class="v" style="color:var(--green)">'+fmtINR(t.lena)+'</div></div>'+
+        '<div class="p-row"><div class="l">🔴 Dena Baki</div><div class="v" style="color:var(--red)">'+fmtINR(t.dena)+'</div></div>'+
+        '<div class="p-row"><div class="l">Accounts</div><div class="v">'+t.accounts.length+'</div></div>'+
+        '<div class="p-row"><div class="l">Next Due</div><div class="v" style="font-size:13.5px;padding-top:3px">'+(t.nextDue?fmtDate(t.nextDue):"—")+'</div></div>'+
+      '</div>'+
+      '<div class="p-actions">'+
+        '<button class="btn btn-dark btn-sm" onclick="viewPerson(\''+p.id+'\')">📋 Hisab Dekho</button>'+
+        '<button class="btn btn-outline btn-sm" onclick="openAccountModal(null,\''+p.id+'\')">+ Account</button>'+
+        '<button class="btn btn-green btn-sm" onclick="openPaymentModal({personId:\''+p.id+'\'})">+ Payment</button>'+
+        (p.mobile?'<a class="btn btn-outline btn-sm" href="tel:'+esc(p.mobile)+'">📞 Call</a>':'')+
+        (wa?'<a class="btn btn-outline btn-sm" href="'+wa+'" target="_blank" rel="noopener">💬 WhatsApp</a>':'')+
+        '<button class="btn btn-outline btn-sm" onclick="openPersonModal(\''+p.id+'\')">✏️ Edit</button>'+
+      '</div></div>';
+  }).join("");
+}
+
+/* ===================== ACCOUNTS ===================== */
+function renderAccounts(){
+  const q=($("accountSearch").value||"").toLowerCase();
+  const dirF=$("accountDirFilter").value, stF=$("accountStatusFilter").value;
+  let list=state.accounts.filter(a=>{
+    const p=personById(a.personId);
+    if(dirF!=="all" && a.direction!==dirF) return false;
+    if(q && !(a.name.toLowerCase().includes(q) || (p&&p.name.toLowerCase().includes(q)) || (a.platform||"").toLowerCase().includes(q))) return false;
+    if(stF!=="all"){ const s=accountStats(a); if(s.status.key!==stF) return false; }
+    return true;
+  });
+  list.sort((a,b)=> (accountStats(a).nextDue||"9999") < (accountStats(b).nextDue||"9999") ? -1:1);
+  $("accountsEmpty").style.display = list.length? "none":"block";
+  $("accountsBody").innerHTML=list.map(a=>{
+    const p=personById(a.personId); const s=accountStats(a);
+    const bakiAmt = a.direction==="diya"? '<span class="amt" style="color:var(--green)">'+fmtINR(s.totalPlan!=null?s.totalBaki:s.dueNow)+' lena</span>'
+                                         : '<span class="amt" style="color:var(--red)">'+fmtINR(s.totalPlan!=null?s.totalBaki:s.dueNow)+' dena</span>';
+    return '<tr>'+
+      '<td><b>'+esc(a.name)+'</b>'+(a.platform?'<br><span style="color:var(--muted);font-size:12px">'+esc(a.platform)+(a.username?' • '+esc(a.username):'')+'</span>':'')+'</td>'+
+      '<td><b>'+esc(p?p.name:"—")+'</b>'+(p&&p.mobile?'<br><span style="color:var(--muted);font-size:12px">'+esc(p.mobile)+'</span>':'')+'</td>'+
+      '<td>'+(a.direction==="diya"?'<span class="badge b-green">MAINE DIYA (lena hai)</span>':'<span class="badge b-orange">MAINE LIYA (dena hai)</span>')+'</td>'+
+      '<td>'+billingLabel(a)+'<br><span style="color:var(--muted);font-size:12px">'+esc(cycleAmountLabel(a))+'</span></td>'+
+      '<td>'+fmtDate(a.startDate)+'</td>'+
+      '<td>'+(s.nextDue?fmtDate(s.nextDue):"—")+'</td>'+
+      '<td class="amt">'+fmtINR(s.paid)+'</td>'+
+      '<td>'+bakiAmt+'</td>'+
+      '<td><span class="badge '+s.status.cls+'">'+s.status.label+'</span></td>'+
+      '<td><div class="row-actions">'+
+        '<button class="btn btn-green btn-sm" onclick="openPaymentModal({personId:\''+a.personId+'\',accountId:\''+a.id+'\'})" title="Payment add karo">+ Pay</button>'+
+        '<button class="btn btn-outline btn-sm" onclick="openAccountModal(\''+a.id+'\')">Edit</button>'+
+        '<button class="btn btn-outline btn-sm" onclick="deleteAccount(\''+a.id+'\')" title="Delete">🗑</button>'+
+      '</div></td></tr>';
+  }).join("");
+}
+
+/* ===================== PAYMENTS ===================== */
+function renderPayments(){
+  const sel=$("paymentPersonFilter");
+  const cur=sel.value||"all";
+  sel.innerHTML='<option value="all">Saare Bande</option>'+state.persons.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join("");
+  sel.value = [...sel.options].some(o=>o.value===cur)?cur:"all";
+
+  const typeF=$("paymentTypeFilter").value, personF=sel.value;
+  let list=[...state.payments].sort((a,b)=> b.date<a.date?-1:1);
+  const filtered=list.filter(p=> (typeF==="all"||p.type===typeF) && (personF==="all"||p.personId===personF));
+  const totMila=filtered.filter(p=>p.type==="mila").reduce((s,p)=>s+(+p.amount||0),0);
+  const totDiya=filtered.filter(p=>p.type==="diya").reduce((s,p)=>s+(+p.amount||0),0);
+  $("paymentTotals").innerHTML=
+    '<span>🟢 Kul Payment Mili: <b style="color:var(--green)">'+fmtINR(totMila)+'</b></span>'+
+    '<span>🟠 Kul Payment Di: <b style="color:var(--amber)">'+fmtINR(totDiya)+'</b></span>'+
+    '<span>📊 Entries: <b>'+filtered.length+'</b></span>';
+  $("paymentsEmpty").style.display=filtered.length?"none":"block";
+  $("paymentsBody").innerHTML=filtered.map(p=>{
+    const person=personById(p.personId); const acc=p.accountId?accountById(p.accountId):null;
+    return '<tr><td>'+fmtDate(p.date)+'</td>'+
+      '<td><b>'+esc(person?person.name:"(delete)")+'</b></td>'+
+      '<td>'+(acc?esc(acc.name):'<span style="color:var(--muted)">General</span>')+'</td>'+
+      '<td><span class="badge '+(p.type==="mila"?'b-green':'b-orange')+'">'+(p.type==="mila"?"MILA (aaya)":"DIYAA (di)")+'</span></td>'+
+      '<td class="amt">'+fmtINR(p.amount)+'</td><td>'+esc(p.mode||"—")+'</td><td>'+esc(p.note||"—")+'</td>'+
+      '<td><div class="row-actions"><button class="btn btn-outline btn-sm" onclick="openPaymentModal({paymentId:\''+p.id+'\'})">Edit</button>'+
+      '<button class="btn btn-outline btn-sm" onclick="deletePayment(\''+p.id+'\')">🗑</button></div></td></tr>';
+  }).join("");
+}
+
+function renderAll(){ renderDashboard(); renderPersons(); renderAccounts(); renderPayments(); }
+
+/* ===================== PERSON DETAIL ===================== */
+function viewPerson(personId){
+  const p=personById(personId); if(!p) return;
+  const t=personTotals(personId);
+  const pays=state.payments.filter(x=>x.personId===personId).sort((a,b)=> b.date<a.date?-1:1);
+  const wa=waLink(p.mobile);
+  $("detailTitle").textContent="👤 "+p.name;
+  let html=
+    '<p class="sub" style="font-size:13px;color:var(--muted)">'+esc(p.mobile||"Mobile nahi diya")+' • '+(p.type==="customer"?"Customer — isko account diya hai":p.type==="supplier"?"Supplier — isse account liya hai":"Dono")+(p.note?' • '+esc(p.note):'')+'</p>'+
+    '<div class="info-grid">'+
+      '<div class="info-box"><div class="l">🟢 Lena Baki Hai</div><div class="v" style="color:var(--green)">'+fmtINR(t.lena)+'</div></div>'+
+      '<div class="info-box"><div class="l">🔴 Dena Baki Hai</div><div class="v" style="color:var(--red)">'+fmtINR(t.dena)+'</div></div>'+
+      '<div class="info-box"><div class="l">Payment Mili (kul)</div><div class="v">'+fmtINR(t.mila)+'</div></div>'+
+      '<div class="info-box"><div class="l">Payment Di (kul)</div><div class="v">'+fmtINR(t.diya)+'</div></div>'+
+      '<div class="info-box"><div class="l">Next Due Date</div><div class="v" style="font-size:14px;padding-top:3px">'+(t.nextDue?fmtDate(t.nextDue):"—")+'</div></div>'+
+    '</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">'+
+      '<button class="btn btn-primary btn-sm" onclick="openAccountModal(null,\''+p.id+'\');closeModal(\'personDetailModal\')">+ Naya Account</button>'+
+      '<button class="btn btn-green btn-sm" onclick="openPaymentModal({personId:\''+p.id+'\'});closeModal(\'personDetailModal\')">+ Payment</button>'+
+      (p.mobile?'<a class="btn btn-outline btn-sm" href="tel:'+esc(p.mobile)+'">📞 Call Karo</a>':'')+
+      (wa?'<a class="btn btn-outline btn-sm" href="'+wa+'" target="_blank" rel="noopener">💬 WhatsApp</a>':'')+
+      '<button class="btn btn-outline btn-sm" onclick="openPersonModal(\''+p.id+'\');closeModal(\'personDetailModal\')">✏️ Banda Edit</button>'+
+      '<button class="btn btn-danger btn-sm" onclick="deletePerson(\''+p.id+'\')">🗑 Banda Delete</button>'+
+    '</div>'+
+    '<div class="section-title">📋 Is Bande Ke Accounts</div>';
+  if(!t.accounts.length) html+='<p style="color:var(--muted);font-size:13.5px">Is bande ko abhi koi account nahi diya/l iya gaya hai.</p>';
+  html+=t.accounts.map(a=>{
+    const s=accountStats(a);
+    const baki = s.totalPlan!=null?s.totalBaki:s.dueNow;
+    return '<div class="mini-item"><div class="top"><b>'+esc(a.name)+'</b><span class="badge '+s.status.cls+'">'+s.status.label+'</span></div>'+
+      '<div class="meta">'+(a.direction==="diya"?"Maine diya — payment leni hai":"Maine liya — payment deni hai")+' • '+billingLabel(a)+' • '+esc(cycleAmountLabel(a))+'<br>'+
+      'Shuruaat: '+fmtDate(a.startDate)+' • Next Due: '+(s.nextDue?fmtDate(s.nextDue):"—")+'<br>'+
+      'Paid/Mila: <b>'+fmtINR(s.paid)+'</b> • Baki: <b style="color:'+(a.direction==="diya"?'var(--green)':'var(--red)')+'">'+fmtINR(baki)+'</b>'+(s.totalPlan!=null?' • Total: '+fmtINR(s.totalPlan):'')+'</div></div>';
+  }).join("");
+  html+='<div class="section-title">💸 Payment History</div>';
+  if(!pays.length) html+='<p style="color:var(--muted);font-size:13.5px">Abhi tak koi payment entry nahi hai.</p>';
+  html+=pays.map(x=>{
+    const acc=x.accountId?accountById(x.accountId):null;
+    return '<div class="mini-item"><div class="top"><span><span class="badge '+(x.type==="mila"?'b-green':'b-orange')+'">'+(x.type==="mila"?"MILA":"DIYA")+'</span> <b>'+fmtINR(x.amount)+'</b></span><span style="color:var(--muted);font-size:12.5px">'+fmtDate(x.date)+' • '+esc(x.mode||"")+'</span></div>'+
+      '<div class="meta">'+(acc?esc(acc.name):"General payment")+(x.note?' • '+esc(x.note):'')+'</div></div>';
+  }).join("");
+  $("detailBody").innerHTML=html;
+  openModal("personDetailModal");
+}
+
+/* ===================== PERSON FORM ===================== */
+function openPersonModal(personId){
+  const p = personId? personById(personId):null;
+  $("personModalTitle").textContent = p? "Banda Edit Karo" : "Naya Banda Add Karo";
+  $("personId").value = p?p.id:"";
+  $("personName").value = p?p.name:"";
+  $("personMobile").value = p?(p.mobile||""):"";
+  $("personType").value = p?p.type:"customer";
+  $("personNote").value = p?(p.note||""):"";
+  openModal("personModal");
+  setTimeout(()=>$("personName").focus(),60);
+}
+$("personForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const id=$("personId").value;
+  const data={name:$("personName").value.trim(), mobile:$("personMobile").value.trim(), type:$("personType").value, note:$("personNote").value.trim()};
+  if(!data.name){ toast("Bande ka naam zaroor likho"); return; }
+  if(id){ const p=personById(id); if(p) Object.assign(p,data); toast("✅ Banda update ho gaya"); }
+  else { state.persons.push(Object.assign({id:uid(),createdAt:todayISO()},data)); if(state.meta) state.meta.demo=false; toast("✅ Naya banda add ho gaya: "+data.name); }
+  saveState(); closeModal("personModal"); renderAll();
+});
+function deletePerson(id){
+  const p=personById(id); if(!p) return;
+  closeModal("personDetailModal");
+  showConfirm("Banda Delete Karna Hai?","'"+p.name+"' ke saare accounts aur payment history bhi delete ho jayegi. Ye wapas nahi aayega.","Haan, Delete Karo",()=>{
+    state.accounts=state.accounts.filter(a=>a.personId!==id);
+    state.payments=state.payments.filter(x=>x.personId!==id);
+    state.persons=state.persons.filter(x=>x.id!==id);
+    saveState(); renderAll(); toast("🗑 Banda delete ho gaya");
+  });
+}
+
+/* ===================== ACCOUNT FORM ===================== */
+function toggleBillingFields(){
+  const b=$("accBilling").value;
+  const isFixed = b==="fixed";
+  document.querySelectorAll(".cycle-field").forEach(el=>el.style.display=isFixed?"none":"block");
+  document.querySelector(".fixed-field").style.display=isFixed?"block":"none";
+  $("accCycleAmount").required=!isFixed;
+  $("accTotalAmount").required=isFixed;
+  $("cycleAmountLabel").textContent = b==="monthly"? "Har Mahine Ki Payment (₹)" : "Har 15 Din Ki Payment (₹)";
+  $("accEndLabel").textContent = isFixed? "Payment Ki Last Date (optional)" : "Expiry Date (optional)";
+  $("accEndHelp").textContent = isFixed? "Is date tak poori payment aani chahiye — khaali rakha to shuruaat ki date hi due mani jayegi." : "Account kab tak chalega — khaali chhodo to bina expiry.";
+}
+function fillPersonSelect(selEl, selectedId, placeholder){
+  selEl.innerHTML = (placeholder?'<option value="">'+placeholder+'</option>':'') +
+    state.persons.map(p=>'<option value="'+p.id+'">'+esc(p.name)+(p.mobile?' — '+esc(p.mobile):'')+'</option>').join("");
+  if(selectedId) selEl.value=selectedId;
+}
+function openAccountModal(accountId, presetPersonId){
+  const a = accountId? accountById(accountId):null;
+  $("accountModalTitle").textContent = a? "Account Edit Karo" : "Naya Account Add Karo";
+  $("accountId").value = a?a.id:"";
+  fillPersonSelect($("accPerson"), a?a.personId:(presetPersonId||""), state.persons.length?"— Banda chuno —":"— Pehle banda add karo —");
+  $("accName").value = a?a.name:"";
+  $("accPlatform").value = a?(a.platform||""):"";
+  $("accUsername").value = a?(a.username||""):"";
+  $("accDirection").value = a?a.direction:"diya";
+  $("accBilling").value = a?a.billing:"monthly";
+  $("accCycleAmount").value = a?(a.cycleAmount||""):"";
+  $("accCycles").value = a?(a.cycles||""):"";
+  $("accTotalAmount").value = a?(a.totalAmount||""):"";
+  $("accStartDate").value = a?a.startDate:todayISO();
+  $("accEndDate").value = a?(a.endDate||""):"";
+  $("accNote").value = a?(a.note||""):"";
+  toggleBillingFields();
+  openModal("accountModal");
+}
+$("accountForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const id=$("accountId").value;
+  const billing=$("accBilling").value;
+  const data={
+    personId:$("accPerson").value, name:$("accName").value.trim(), platform:$("accPlatform").value.trim(),
+    username:$("accUsername").value.trim(), direction:$("accDirection").value, billing,
+    cycleAmount: billing==="fixed"?"":$("accCycleAmount").value, cycles:$("accCycles").value,
+    totalAmount: billing==="fixed"? $("accTotalAmount").value : "",
+    startDate:$("accStartDate").value, endDate:$("accEndDate").value, note:$("accNote").value.trim()
+  };
+  if(!data.personId){ toast("Pehle banda chuno — nahi hai to pehle banda add karo"); return; }
+  if(billing!=="fixed" && !(+data.cycleAmount>0)){ toast("Ek cycle ki payment amount likho"); return; }
+  if(billing==="fixed" && !(+data.totalAmount>0)){ toast("Total amount likho"); return; }
+  if(id){ const a=accountById(id); if(a) Object.assign(a,data); toast("✅ Account update ho gaya"); }
+  else { state.accounts.push(Object.assign({id:uid(),createdAt:todayISO()},data)); if(state.meta) state.meta.demo=false; toast("✅ Naya account add ho gaya: "+data.name); }
+  saveState(); closeModal("accountModal"); renderAll();
+});
+function deleteAccount(id){
+  const a=accountById(id); if(!a) return;
+  showConfirm("Account Delete Karna Hai?","'"+a.name+"' delete ho jayega. Is account se judi payment entries general (bina account) kar di jayengi, delete nahi hongi.","Haan, Delete Karo",()=>{
+    state.payments.forEach(p=>{ if(p.accountId===id) p.accountId=""; });
+    state.accounts=state.accounts.filter(x=>x.id!==id);
+    saveState(); renderAll(); toast("🗑 Account delete ho gaya");
+  });
+}
+
+/* ===================== PAYMENT FORM ===================== */
+function rebuildPayAccounts(keepValue){
+  const pid=$("payPerson").value;
+  const sel=$("payAccount");
+  const accs=state.accounts.filter(a=>a.personId===pid);
+  sel.innerHTML='<option value="">General Payment (kisi account se alag)</option>'+accs.map(a=>'<option value="'+a.id+'">'+esc(a.name)+' — '+billingLabel(a)+'</option>').join("");
+  if(keepValue) sel.value=keepValue;
+}
+function autoPayType(){
+  const acc=accountById($("payAccount").value);
+  if(acc) $("payType").value = acc.direction==="diya" ? "mila" : "diya";
+}
+function openPaymentModal(preset){
+  preset=preset||{};
+  const existing = preset.paymentId? state.payments.find(p=>p.id===preset.paymentId):null;
+  $("paymentModalTitle").textContent = existing? "Payment Edit Karo" : "Payment Add Karo";
+  $("paymentId").value = existing?existing.id:"";
+  const pid = existing?existing.personId:(preset.personId|| (state.persons[0]&&state.persons[0].id) || "");
+  fillPersonSelect($("payPerson"), pid, state.persons.length?"— Banda chuno —":"— Pehle banda add karo —");
+  rebuildPayAccounts(existing?existing.accountId:(preset.accountId||""));
+  if(existing){ $("payType").value=existing.type; }
+  else if(preset.accountId){ autoPayType(); }
+  $("payAmount").value = existing?existing.amount:"";
+  $("payDate").value = existing?existing.date:todayISO();
+  $("payMode").value = existing?(existing.mode||"Cash"):"UPI";
+  $("payNote").value = existing?(existing.note||""):"";
+  openModal("paymentModal");
+}
+$("paymentForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const id=$("paymentId").value;
+  const data={personId:$("payPerson").value, accountId:$("payAccount").value, type:$("payType").value,
+    amount:+$("payAmount").value||0, date:$("payDate").value, mode:$("payMode").value, note:$("payNote").value.trim()};
+  if(!data.personId){ toast("Pehle banda chuno — nahi hai to pehle banda add karo"); return; }
+  if(!(data.amount>0)){ toast("Payment amount sahi likho"); return; }
+  if(id){ const p=state.payments.find(x=>x.id===id); if(p) Object.assign(p,data); toast("✅ Payment update ho gayi"); }
+  else { state.payments.push(Object.assign({id:uid()},data)); if(state.meta) state.meta.demo=false; toast((data.type==="mila"?"✅ Payment MILI: ":"✅ Payment DI: ")+fmtINR(data.amount)); }
+  saveState(); closeModal("paymentModal"); renderAll();
+});
+function deletePayment(id){
+  showConfirm("Payment Delete Karni Hai?","Ye payment entry delete ho jayegi aur baki amount dobara badal jayega.","Haan, Delete Karo",()=>{
+    state.payments=state.payments.filter(p=>p.id!==id);
+    saveState(); renderAll(); toast("🗑 Payment entry delete ho gayi");
+  });
+}
+
+/* ===================== SETTINGS / BACKUP ===================== */
+function downloadBlob(content, filename, type){
+  const blob=new Blob([content],{type:type||"text/plain"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function exportBackup(){
+  downloadBlob(JSON.stringify(state,null,2), "account-hisab-backup-"+todayISO()+".json", "application/json");
+  toast("⬇️ Backup download ho gaya — is file ko surakshit rakhein");
+}
+$("importFile").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const data=JSON.parse(r.result);
+      if(!data || !Array.isArray(data.persons) || !Array.isArray(data.accounts) || !Array.isArray(data.payments)) throw new Error("bad");
+      state=data; if(!state.meta) state.meta={demo:false};
+      saveState(); renderAll(); fillPersonSelect($("accPerson"),"","— Banda chuno —"); fillPersonSelect($("payPerson"),"","— Banda chuno —");
+      toast("✅ Backup import ho gaya!");
+    }catch(err){ toast("❌ Galat file hai — sahi backup file chuno"); }
+  };
+  r.readAsText(f); e.target.value="";
+});
+function downloadDueCSV(){
+  const rows=[["Banda","Mobile","Account","Type","Cycle","Cycle Amount","Shuruaat","Next Due","Paid/Mila","Baki","Status"]];
+  state.accounts.forEach(a=>{
+    const p=personById(a.personId); const s=accountStats(a);
+    rows.push([p?p.name:"", p?p.mobile:"", a.name, a.direction==="diya"?"Diya (lena hai)":"Liya (dena hai)", billingLabel(a),
+      a.billing==="fixed"?a.totalAmount:a.cycleAmount, a.startDate, s.nextDue||"", s.paid,
+      s.totalPlan!=null?s.totalBaki:s.dueNow, s.status.label]);
+  });
+  const csv=rows.map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  downloadBlob("\ufeff"+csv, "due-list-"+todayISO()+".csv", "text/csv;charset=utf-8");
+  toast("📄 Due list download ho gayi");
+}
+function clearDemoData(){
+  showConfirm("Demo Data Hataein?","Saare demo bande, accounts aur payments delete ho jayenge. Phir aap apna asal hisab bana sakte hain.","Haan, Demo Hatao",()=>{
+    state={persons:[],accounts:[],payments:[],meta:{demo:false}};
+    saveState(); renderAll(); toast("✅ Demo data saaf! Ab + Naya Banda se shuru karo");
+  });
+}
+/* ===================== FILTER EVENTS ===================== */
+$("personSearch").addEventListener("input",e=>{ personSearchQ=e.target.value.trim(); renderPersons(); });
+$("accountSearch").addEventListener("input",()=>renderAccounts());
+$("accountDirFilter").addEventListener("change",()=>renderAccounts());
+$("accountStatusFilter").addEventListener("change",()=>renderAccounts());
+$("paymentTypeFilter").addEventListener("change",()=>renderPayments());
+$("paymentPersonFilter").addEventListener("change",()=>renderPayments());
+
+/* ===================== INIT ===================== */
+loadSyncConfig();
+loadState();
+renderAll();
+if($("syncUrlInput")) $("syncUrlInput").value = syncConfig.url || "";
+updateSyncUI();
+initAuth();
+if(syncConfig.url) pullFromSheet(false);
+</script>
+</body>
+</html>
